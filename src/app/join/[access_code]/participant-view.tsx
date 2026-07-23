@@ -583,7 +583,31 @@ export function ParticipantView({
 
   const sUrl = supabaseUrl || process.env.NEXT_PUBLIC_SUPABASE_URL!
   const sKey = supabaseAnonKey || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  const supabase = useMemo(() => createBrowserClient(sUrl, sKey), [sUrl, sKey])
+  const supabase = useMemo(() => {
+    const isBrowser = typeof window !== 'undefined'
+    return createBrowserClient(sUrl, sKey, {
+      auth: {
+        ...(!isBrowser
+          ? {
+              userStorage: {
+                getItem: () => null,
+                setItem: () => {},
+                removeItem: () => {},
+              },
+            }
+          : {}),
+      },
+      cookies: {
+        encode: 'tokens-only',
+        ...(!isBrowser
+          ? {
+              getAll() { return [] },
+              setAll() {},
+            }
+          : {}),
+      }
+    })
+  }, [sUrl, sKey])
 
   useEffect(() => {
     if (!sessionId) return

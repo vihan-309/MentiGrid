@@ -77,6 +77,7 @@ export async function updateSession(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
+        encode: 'tokens-only',
         getAll() {
           return request.cookies.getAll()
         },
