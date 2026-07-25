@@ -222,8 +222,10 @@ export function PresentationEditor({ presentation, initialSlides }: { presentati
     setSlides(newSlides)
     
     try {
-      await updateSlide(String(newSlides[index].id), { order_index: index })
-      await updateSlide(String(newSlides[index + direction].id), { order_index: index + direction })
+      await Promise.all([
+        updateSlide(String(newSlides[index].id), { order_index: index }),
+        updateSlide(String(newSlides[index + direction].id), { order_index: index + direction })
+      ])
     } catch {
       toast.error('Failed to save reorder')
     }
