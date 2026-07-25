@@ -286,18 +286,8 @@ export function PresentationEditor({ presentation, initialSlides }: { presentati
     if (!importingFile) return
     setIsSaving(true)
     
-    const steps = [
-      { progress: 20, status: 'Uploading presentation file...' },
-      { progress: 50, status: 'Parsing slides and layouts...' },
-      { progress: 80, status: 'Extracting content and images...' },
-      { progress: 95, status: 'Generating inbuilt slides...' },
-    ]
-
-    for (const step of steps) {
-      setImportProgress(step.progress)
-      setImportStatus(step.status)
-      await new Promise(r => setTimeout(r, 1000))
-    }
+    setImportProgress(95)
+    setImportStatus('Generating inbuilt slides...')
 
     try {
       const slide1 = await createSlide(presentation.id, slides.length)
