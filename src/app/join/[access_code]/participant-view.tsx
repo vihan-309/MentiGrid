@@ -581,8 +581,8 @@ export function ParticipantView({
   const [timeLeft, setTimeLeft] = useState(30)
   const [isTimeUp, setIsTimeUp] = useState(false)
 
-  const sUrl = supabaseUrl || process.env.NEXT_PUBLIC_SUPABASE_URL!
-  const sKey = supabaseAnonKey || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  const sUrl = supabaseUrl || process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://dummy.supabase.co'
+  const sKey = supabaseAnonKey || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'dummy'
   const supabase = useMemo(() => {
     const isBrowser = typeof window !== 'undefined'
     return createBrowserClient(sUrl, sKey, {
