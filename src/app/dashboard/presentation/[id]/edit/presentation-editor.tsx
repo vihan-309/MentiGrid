@@ -853,6 +853,7 @@ export function PresentationEditor({ presentation, initialSlides }: { presentati
           <Link 
             href={`/presentation/${presentation.id}/present`}
             target="_blank"
+            rel="noopener noreferrer"
             className={buttonVariants({ className: "bg-[#0066ff] hover:bg-blue-700 text-white rounded-xl shadow-md shadow-blue-500/20 font-bold px-3.5 sm:px-5 text-xs sm:text-sm" })}
           >
             <Play className="mr-1.5 sm:mr-2 h-4 w-4 fill-current" />
