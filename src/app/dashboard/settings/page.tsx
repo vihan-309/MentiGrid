@@ -189,7 +189,7 @@ export default function SettingsPage() {
           </p>
         </div>
         {userId && (
-          <Link href={`/profile/${userId}`} target="_blank">
+          <Link href={`/profile/${userId}`} target="_blank" rel="noopener noreferrer">
             <Button variant="outline" className="rounded-full gap-2 text-xs font-bold border-slate-300 dark:border-slate-700">
               <ExternalLink className="h-3.5 w-3.5" />
               View Public Profile
