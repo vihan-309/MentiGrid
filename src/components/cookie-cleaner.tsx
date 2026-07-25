@@ -25,7 +25,10 @@ export function CookieCleaner() {
 
         if (name.startsWith('sb-')) {
           if (projectRef && !name.startsWith(`sb-${projectRef}-`)) {
-            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${window.location.hostname}`
+            const domainStr = typeof window !== 'undefined' ? window.location.hostname : ''
+            if (domainStr) {
+              document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${domainStr}`
+            }
             document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`
           }
         }

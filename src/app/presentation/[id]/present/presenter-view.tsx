@@ -28,7 +28,31 @@ export function PresenterView({ presentation, slides, supabaseUrl, supabaseAnonK
   const [isResetting, setIsResetting] = useState(false)
   const [showResetConfirm, setShowResetConfirm] = useState(false)
   const router = useRouter()
-  const supabase = useMemo(() => createBrowserClient(supabaseUrl, supabaseAnonKey), [supabaseUrl, supabaseAnonKey])
+  const supabase = useMemo(() => {
+    const isBrowser = typeof window !== 'undefined'
+    return createBrowserClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        ...(!isBrowser
+          ? {
+              userStorage: {
+                getItem: () => null,
+                setItem: () => {},
+                removeItem: () => {},
+              },
+            }
+          : {}),
+      },
+      cookies: {
+        encode: 'tokens-only',
+        ...(!isBrowser
+          ? {
+              getAll() { return [] },
+              setAll() {},
+            }
+          : {}),
+      }
+    })
+  }, [supabaseUrl, supabaseAnonKey])
 
   const notifiedSessionsRef = useRef<Set<string>>(new Set())
   const isInitialLoadRef = useRef(true)
