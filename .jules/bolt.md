@@ -1,0 +1,3 @@
+## 2024-05-18 - Memoized Presentation Filtering
+**Learning:** The React `PresentationList` component had performance overhead because it executed heavy O(N) filtering algorithms on every re-render, creating redundant arrays on unrelated state updates. Moreover, the string lowercasing inside the loop caused excessive O(N + S) allocations on large presentations lists.
+**Action:** When filtering complex lists in React based on props/state, always wrap the results in `useMemo` to prevent CPU-intensive recalculations. Similarly, extract string transformations outside loops whenever possible to save memory allocations.
