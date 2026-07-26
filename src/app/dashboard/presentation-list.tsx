@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { isRedirectError } from 'next/dist/client/components/redirect-error'
@@ -53,8 +53,9 @@ export function PresentationList({ initialPresentations }: { initialPresentation
   const searchParams = useSearchParams()
   const searchQuery = searchParams.get('q') || ''
 
-  const activePresentations = presentations.filter(p => p.is_active !== false)
-  const trashPresentations = presentations.filter(p => p.is_active === false)
+  // ⚡ Bolt: Memoize presentation lists to prevent O(n) filtering on unrelated state changes
+  const activePresentations = useMemo(() => presentations.filter(p => p.is_active !== false), [presentations])
+  const trashPresentations = useMemo(() => presentations.filter(p => p.is_active === false), [presentations])
 
   const handleCreateNew = async () => {
     setIsCreating(true)
@@ -152,16 +153,22 @@ export function PresentationList({ initialPresentations }: { initialPresentation
     finally { setLoadingId(null) }
   }
 
-  const baseList = activeTab === 'trash' ? trashPresentations : activePresentations
+  // ⚡ Bolt: Memoize the search filter results to prevent expensive re-calculations on every render.
+  // We also extract `searchQuery.toLowerCase()` outside the loop to save O(N + S) string allocations.
+  const displayedList = useMemo(() => {
+    const baseList = activeTab === 'trash' ? trashPresentations : activePresentations;
+    const query = searchQuery.trim();
 
-  // Apply search query filter dynamically from header search bar
-  const displayedList = searchQuery.trim()
-    ? baseList.filter(p =>
-        p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.access_code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (p.slides && p.slides.some((s: SlideItem) => s.question_text?.toLowerCase().includes(searchQuery.toLowerCase())))
-      )
-    : baseList
+    if (!query) return baseList;
+
+    const lowerQuery = query.toLowerCase();
+
+    return baseList.filter(p =>
+      p.title.toLowerCase().includes(lowerQuery) ||
+      p.access_code.toLowerCase().includes(lowerQuery) ||
+      (p.slides && p.slides.some((s: SlideItem) => s.question_text?.toLowerCase().includes(lowerQuery)))
+    );
+  }, [activeTab, trashPresentations, activePresentations, searchQuery]);
 
   return (
     <div className="space-y-6 pb-16 w-full">
