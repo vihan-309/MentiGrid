@@ -18,13 +18,36 @@ export function CookieCleaner() {
         }
       }
 
+      const isOversized = document.cookie.length > 10000;
+
       rawCookies.forEach((c) => {
         const trimmed = c.trim()
         const eqPos = trimmed.indexOf('=')
         const name = eqPos > -1 ? trimmed.substring(0, eqPos) : trimmed
 
         if (name.startsWith('sb-')) {
+          let shouldDelete = false;
+
+          // Delete if it belongs to another project
           if (projectRef && !name.startsWith(`sb-${projectRef}-`)) {
+            shouldDelete = true;
+          }
+
+          // Delete if chunk index > 4
+          if (!shouldDelete && projectRef && name.startsWith(`sb-${projectRef}-auth-token.`)) {
+            const parts = name.split('.');
+            const idx = parseInt(parts[parts.length - 1], 10);
+            if (!isNaN(idx) && idx > 4) {
+              shouldDelete = true;
+            }
+          }
+
+          // Delete all if cookie is oversized
+          if (isOversized) {
+            shouldDelete = true;
+          }
+
+          if (shouldDelete) {
             const domainStr = typeof window !== 'undefined' ? window.location.hostname : ''
             if (domainStr) {
               document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=${domainStr}`
