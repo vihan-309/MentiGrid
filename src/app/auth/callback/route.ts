@@ -16,6 +16,15 @@ export async function GET(request: Request) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
+      // Auto-recovery mechanism: If a user has a massively large avatar (Base64 string) in their metadata,
+      // it causes the Next.js/Vercel header limit error (494 REQUEST_HEADER_TOO_LARGE) due to too many cookie chunks.
+      // We explicitly check for this here after login and clean it up to prevent them from being locked out.
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user && user.user_metadata && typeof user.user_metadata.avatar_url === 'string' && user.user_metadata.avatar_url.startsWith('data:image')) {
+        await supabase.auth.updateUser({
+          data: { avatar_url: '' }
+        })
+      }
       return NextResponse.redirect(`${origin}${next}`)
     }
   }

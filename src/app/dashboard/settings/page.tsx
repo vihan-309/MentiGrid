@@ -59,7 +59,9 @@ export default function SettingsPage() {
             if (profile.first_name) setFirstName(profile.first_name)
             if (profile.last_name) setLastName(profile.last_name)
             if (profile.bio) setBio(profile.bio)
-            if (profile.avatar_url) setAvatarUrl(profile.avatar_url)
+            if (profile.avatar_url) {
+              setAvatarUrl(profile.avatar_url)
+            }
           }
         } catch {
           // Table might not be queried or created yet, meta is primary fallback
@@ -88,6 +90,7 @@ export default function SettingsPage() {
     }
 
     setUploadingAvatar(true)
+    const currentAvatar = avatarUrl
     try {
       const supabase = createClient()
       // Preview locally immediately
@@ -106,20 +109,23 @@ export default function SettingsPage() {
         .from('avatars')
         .upload(filePath, file, { upsert: true })
 
-      if (!uploadError) {
-        const { data: publicUrlData } = supabase.storage
-          .from('avatars')
-          .getPublicUrl(filePath)
-        
-        if (publicUrlData?.publicUrl) {
-          setAvatarUrl(publicUrlData.publicUrl)
-        }
+      if (uploadError) {
+        throw uploadError
+      }
+
+      const { data: publicUrlData } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(filePath)
+
+      if (publicUrlData?.publicUrl) {
+        setAvatarUrl(publicUrlData.publicUrl)
       }
       toast.success('Avatar selected! Click "Save Changes" to apply.')
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Upload note'
       console.warn('Storage upload note:', msg)
-      // Base64 preview set above works seamlessly as fallback
+      toast.error('Failed to upload avatar.')
+      setAvatarUrl(currentAvatar) // Revert on failure
     } finally {
       setUploadingAvatar(false)
     }
@@ -127,6 +133,11 @@ export default function SettingsPage() {
 
   // Handle Save Settings
   const handleSave = async () => {
+    if (avatarUrl?.startsWith('data:image')) {
+      toast.error('Cannot save a Base64 image. Please wait for upload to complete.')
+      return
+    }
+
     setSaving(true)
     try {
       const supabase = createClient()
@@ -309,7 +320,7 @@ export default function SettingsPage() {
           <div className="flex justify-end">
             <Button
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving || uploadingAvatar}
               className="rounded-full bg-[#0047ab] hover:bg-[#003888] text-white font-semibold px-6 text-sm shadow-md shadow-blue-500/15"
             >
               {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
