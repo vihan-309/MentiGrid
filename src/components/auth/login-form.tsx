@@ -40,9 +40,10 @@ export function LoginForm() {
         ? `${window.location.origin}/auth/callback`
         : 'https://mentigrid.vercel.app/auth/callback'
 
+      const normalizedEmail = email.trim().toLowerCase()
       if (isSignUp) {
         const { error } = await supabase.auth.signUp({
-          email,
+          email: normalizedEmail,
           password,
           options: {
             emailRedirectTo: redirectUrl,
@@ -52,7 +53,7 @@ export function LoginForm() {
         toast.success('Check your email for the confirmation link.')
       } else {
         const { error } = await supabase.auth.signInWithPassword({
-          email,
+          email: normalizedEmail,
           password,
         })
         if (error) throw error
@@ -154,6 +155,9 @@ export function LoginForm() {
                   required
                   placeholder="Email or Username"
                   value={email}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   onChange={(e) => setEmail(e.target.value)}
                   className="h-11 sm:h-12 border-0 border-b border-slate-200 dark:border-slate-800 rounded-none bg-transparent px-0 text-sm sm:text-base focus-visible:ring-0 focus-visible:border-slate-900 dark:focus-visible:border-white transition-colors"
                 />
